@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
   // The engine ships gzipped (40 MB -> 10 MB); unpack it while it streams in.
   const real = window.fetch.bind(window), PACKED = "engine.wasm.gz", PACKED_SIZE = 10100000;
   const fill = document.getElementById("fill"), note = document.getElementById("note"), load = document.getElementById("load");
-  const fail = e => { console.error(e); document.getElementById("bar").remove(); note.textContent = "載入失敗，請重新整理，或換用新版 Chrome、Safari、Edge。"; };
+  const fail = (e, why) => { console.error(e); document.getElementById("bar").remove(); note.textContent = why || "載入失敗，請重新整理，或換用新版 Chrome、Safari、Edge。"; };
   window.fetch = async (url, options) => {
     if (!String(url.url || url).split("?")[0].endsWith(".wasm")) return real(url, options);
     const packed = await real(PACKED);
@@ -42,8 +42,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
   };
   const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4725388,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
   const missing = Engine.getMissingFeatures({ threads: false });
-  if (missing.length) fail(missing.join(", "));
-  else engine.startGame().then(() => { fill.style.width = "100%"; load.remove(); }, fail);
+  if (missing.length) fail(missing.join(", "), "這個瀏覽器不支援遊戲需要的繪圖功能（WebGL 2）。如果是從 LINE、IG 點進來的，請改用 Chrome 或 Safari 開啟。");
+  else engine.startGame().then(() => { fill.style.width = "100%"; load.remove(); }, e => fail(e));
 }
 </script>
 </body>
