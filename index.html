@@ -5,6 +5,13 @@
 <title>社群創作者 Roguelite（試玩版）</title>
 <meta name="claude:search" content="社群創作者：單人卡牌 Roguelite。接案、發貼文、排觀看順序，迷因、寵物、健身、教學四種打法，電腦與手機瀏覽器都能玩。">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="社群創作者">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#191230">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;touch-action:none;font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 #canvas{display:block;outline:0}
@@ -13,6 +20,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
 #load p{margin:0}
 #bar{width:min(300px,76vw);height:18px;border:2px solid #6d55b0;border-radius:10px;overflow:hidden;background:#0e0a1c}
 #fill{width:0;height:100%;background:#ffcf4a}
+#go{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:rgba(25,18,48,.93);touch-action:manipulation}
+#go[hidden]{display:none}
+#go h2{margin:0;font-size:26px;line-height:1.2}
+#go p,#go ol{margin:0;max-width:26em;text-wrap:balance}#go ol{text-align:left;padding-left:1.4em}
+#go button{font:inherit;font-weight:700;min-width:240px;min-height:54px;padding:10px 24px;border:3px solid #1a1229;border-radius:4px;background:#ffcf4a;color:#1a1229;touch-action:manipulation}
+#go button.b{background:none;color:#fff8ea;border-color:#6d55b0;min-height:46px}
 </style>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -21,6 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
 <body>
 <canvas id="canvas">這個瀏覽器無法顯示遊戲。</canvas>
 <div id="load"><h1>社群創作者</h1><p id="note">載入中，第一次約需下載 35 MB</p><div id="bar"><div id="fill"></div></div></div>
+<div id="go" hidden></div>
 <script src="index.js"></script>
 <script>
 {
@@ -40,10 +54,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
     const zipped = first[0] === 0x1f && first[1] === 0x8b;
     return new Response(zipped ? body.pipeThrough(new DecompressionStream("gzip")) : body, { headers: { "Content-Type": "application/wasm" } });
   };
-  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":24991064,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":24996936,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail(missing.join(", "), "這個瀏覽器不支援遊戲需要的繪圖功能（WebGL 2）。如果是從 LINE、IG 點進來的，請改用 Chrome 或 Safari 開啟。");
-  else engine.startGame().then(() => { fill.style.width = "100%"; load.remove(); }, e => fail(e));
+  else engine.startGame().then(() => { fill.style.width = "100%"; load.remove(); ask(false); }, e => fail(e));
+  // Phones: one tap for the whole screen. A browser only allows it from a tap, so it is asked here.
+  // iPhone browsers have no full screen for games; there the page is added to the Home Screen instead.
+  const go = document.getElementById("go"), canvas = document.getElementById("canvas");
+  const can = canvas.requestFullscreen || canvas.webkitRequestFullscreen, iphone = /iPhone|iPod/.test(navigator.userAgent);
+  const whole = () => navigator.standalone || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || document.fullscreenElement || document.webkitFullscreenElement;
+  const shut = () => { go.hidden = true; canvas.focus(); };
+  const turn = () => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} };
+  function ask(again) {
+    const phone = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 1100;
+    if (whole() || !phone && !again || !can && (!iphone || self !== top)) return;
+    go.innerHTML = can && !iphone
+      ? '<button id="yes">全螢幕開始</button><button id="no" class="b">直接開始</button><p>畫面會自動轉橫。從螢幕邊緣往內滑，就能離開全螢幕。</p>'
+      : '<h2>iPhone 要全螢幕</h2><ol><li>按瀏覽器的「分享」</li><li>選「加入主畫面」</li><li>從主畫面的圖示打開</li></ol><p>兩邊的進度分開存，建議一開始就從主畫面玩。</p><button id="no">' + (again ? "知道了" : "先這樣玩") + "</button>";
+    go.hidden = false; document.getElementById("no").onclick = shut;
+    const yes = document.getElementById("yes");
+    if (yes) yes.onclick = () => { Promise.resolve(can.call(canvas, { navigationUI: "hide" })).then(turn, () => {}); shut(); };
+  }
+  window.askFull = () => ask(true);
 }
 </script>
 </body>
