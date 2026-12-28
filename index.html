@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>社群創作者：迷因與寵物接案</title>
-<meta name="claude:search" content="社群創作者：單人卡牌 Roguelite。替客戶做一檔迷因宣傳，在 15 站分岔地圖上發貼文、排觀看順序、應付酸民與 AI 短片，最後挑戰上市日。電腦與手機瀏覽器都能玩。">
+<title>社群創作者 Roguelite（試玩版）</title>
+<meta name="claude:search" content="社群創作者：單人卡牌 Roguelite。接案、發貼文、排觀看順序，迷因、寵物、健身、教學四種打法，電腦與手機瀏覽器都能玩。">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;touch-action:none;font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
 </head>
 <body>
 <canvas id="canvas">這個瀏覽器無法顯示遊戲。</canvas>
-<div id="load"><h1>社群創作者</h1><p id="note">載入中，第一次約需下載 15 MB</p><div id="bar"><div id="fill"></div></div></div>
+<div id="load"><h1>社群創作者</h1><p id="note">載入中，第一次約需下載 35 MB</p><div id="bar"><div id="fill"></div></div></div>
 <script src="index.js"></script>
 <script>
 {
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
     const zipped = first[0] === 0x1f && first[1] === 0x8b;
     return new Response(zipped ? body.pipeThrough(new DecompressionStream("gzip")) : body, { headers: { "Content-Type": "application/wasm" } });
   };
-  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12694392,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":24991064,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail(missing.join(", "), "這個瀏覽器不支援遊戲需要的繪圖功能（WebGL 2）。如果是從 LINE、IG 點進來的，請改用 Chrome 或 Safari 開啟。");
   else engine.startGame().then(() => { fill.style.width = "100%"; load.remove(); }, e => fail(e));
