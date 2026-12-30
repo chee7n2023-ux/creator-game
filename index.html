@@ -54,7 +54,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
     const zipped = first[0] === 0x1f && first[1] === 0x8b;
     return new Response(zipped ? body.pipeThrough(new DecompressionStream("gzip")) : body, { headers: { "Content-Type": "application/wasm" } });
   };
-  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":26681228,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":26683852,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail(missing.join(", "), "這個瀏覽器不支援遊戲需要的繪圖功能（WebGL 2）。如果是從 LINE、IG 點進來的，請改用 Chrome 或 Safari 開啟。");
   else engine.startGame().then(() => { fill.style.width = "100%"; load.remove(); ask(false); }, e => fail(e));
