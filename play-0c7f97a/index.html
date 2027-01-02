@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
 </head>
 <body>
 <canvas id="canvas">這個瀏覽器無法顯示遊戲。</canvas>
-<div id="load"><h1>社群創作者</h1><p id="note">載入中，第一次約需下載 35 MB</p><div id="bar"><div id="fill"></div></div></div>
+<div id="load"><h1>社群創作者</h1><p id="note">接案與成長試玩版　載入中，首次約 35 MB</p><div id="bar"><div id="fill"></div></div></div>
 <div id="go" hidden></div>
 <script src="index.js"></script>
 <script>
@@ -47,13 +47,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
     if (path.endsWith("index.pck")) {
       // These parts concatenate to the original Godot 4.7.2 export.
       const parts = await Promise.all(Array.from({length: 12}, async (_, i) => {
-        const name = path + "." + String(i).padStart(2, "0");
+        const name = path + "." + String(i).padStart(2, "0") + ([0, 7, 8, 9, 10, 11].includes(i) ? ".38e7b37e0c" : "");
         const response = await real(name, options);
         if (!response.ok) throw new Error(name + " " + response.status);
         return response.blob();
       }));
       const pack = new Blob(parts, {type: "application/octet-stream"});
-      if (pack.size !== 26741804) throw new Error("Incomplete game data");
+      if (pack.size !== 26760852) throw new Error("Incomplete game data");
       return new Response(pack, {headers: {"Content-Length": String(pack.size)}});
     }
     if (!path.endsWith(".wasm")) return real(url, options);
@@ -67,7 +67,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#191230;color:#fff8ea;
     const zipped = first[0] === 0x1f && first[1] === 0x8b;
     return new Response(zipped ? body.pipeThrough(new DecompressionStream("gzip")) : body, { headers: { "Content-Type": "application/wasm" } });
   };
-  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":26741804,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":26760852,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail(missing.join(", "), "這個瀏覽器不支援遊戲需要的繪圖功能（WebGL 2）。如果是從 LINE、IG 點進來的，請改用 Chrome 或 Safari 開啟。");
   else engine.startGame().then(() => { fill.style.width = "100%"; load.remove(); ask(false); }, e => fail(e));
